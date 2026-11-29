@@ -33,7 +33,7 @@ to its dimension). The other products are marts built on them through
 | Product | Role | Models |
 | --- | --- | --- |
 | `food_core` | facts and dimensions | `fct_product_nutrition` (one row per product), `dim_food_product`, `dim_nutriscore_grade`, `dim_nova_group` |
-| `food_quality` | marts on `food_core` | `mart_product_scores` (incremental), `mart_nutriscore_distribution`, `mart_nova_group_distribution` |
+| `food_quality` | marts on `food_core` | `mart_product_scores`, `mart_nutriscore_distribution`, `mart_nova_group_distribution` |
 | `rna_core` | facts and dimensions | `fct_sequences` (one row per sequence), `dim_expert_database` |
 | `rna_catalog` | marts on `rna_core` | `mart_sequence_index` (incremental), `mart_database_coverage` |
 
@@ -152,14 +152,14 @@ uv run olf product run food_core --stage dev
 uv run olf product run food_quality --stage dev
 ```
 
-A run is incremental. `food_core` loads Bronze and Silver and builds the facts
-and dimensions; `food_quality` only builds its marts on them. To rebuild
-Silver from every Bronze file and the core models for one run, then rebuild
-the marts, which read no Silver:
+`food_core` loads Bronze and Silver and builds the facts and dimensions, and
+its runs are incremental. `food_quality` only builds its marts on them, each a
+full rebuild, so it needs no refresh of its own. To rebuild Silver from every
+Bronze file and the core models for one run, then the marts:
 
 ```bash
 uv run olf product run food_core --stage dev --full-refresh bronze
-uv run olf product run food_quality --stage dev --full-refresh gold
+uv run olf product run food_quality --stage dev
 ```
 
 ## Develop
