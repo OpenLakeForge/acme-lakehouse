@@ -1,0 +1,78 @@
+version: 2
+
+groups:
+  - name: rna_core
+    owner:
+      name: rna_core
+
+models:
+  - name: fct_sequences
+    access: public
+    description: >-
+      RNAcentral sequences loaded so far. One row per unique RNA sequence. length is additive: summed, it gives the
+      nucleotides loaded.
+    columns:
+      - name: id
+        data_type: bigint
+        description: RNAcentral's row id for the sequence; the incremental cursor.
+      - name: urs
+        data_type: varchar
+        description: RNAcentral unique sequence identifier (URS); the primary key.
+        data_tests:
+          - unique
+          - not_null
+        meta:
+          openlakeforge:
+            glossaryTerms: [rna.UniqueRnaSequence]
+      - name: length
+        data_type: bigint
+        description: Sequence length in nucleotides.
+        meta:
+          openlakeforge:
+            glossaryTerms: [rna.SequenceLength]
+      - name: length_band
+        data_type: varchar
+        description: under 50 nt, 50-199 nt, 200-999 nt, 1000+ nt, or unknown without a length.
+        meta:
+          openlakeforge:
+            glossaryTerms: [rna.LengthBand]
+      - name: md5
+        data_type: varchar
+        description: MD5 checksum of the sequence.
+      - name: created_at
+        data_type: timestamp(6)
+        description: When RNAcentral first recorded the sequence, in UTC.
+  - name: dim_expert_database
+    access: public
+    description: RNAcentral expert databases, the sources RNAcentral imports sequences from. One row per database.
+    columns:
+      - name: expert_database_id
+        data_type: bigint
+        description: RNAcentral's id for the database; the primary key.
+        data_tests:
+          - unique
+          - not_null
+        meta:
+          openlakeforge:
+            glossaryTerms: [rna.ExpertDatabase]
+      - name: database_code
+        data_type: varchar
+        description: RNAcentral's internal name for the database.
+      - name: database_name
+        data_type: varchar
+        description: Display name of the database, or its internal name when it has none.
+      - name: is_active
+        data_type: boolean
+        description: True while RNAcentral still imports from the database.
+        meta:
+          openlakeforge:
+            glossaryTerms: [rna.ActiveExpertDatabase]
+      - name: num_sequences
+        data_type: bigint
+        description: Sequences RNAcentral holds from the database, as RNAcentral counts them; not the loaded ones.
+      - name: num_organisms
+        data_type: bigint
+        description: Organisms the database's sequences come from, as RNAcentral counts them.
+      - name: last_import_date
+        data_type: timestamp(6)
+        description: When RNAcentral last imported from the database, in UTC.

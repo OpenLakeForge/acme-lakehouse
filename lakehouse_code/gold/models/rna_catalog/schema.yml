@@ -9,10 +9,48 @@ models:
   - name: mart_sequence_index
     description: One row per RNAcentral sequence loaded so far, with its length band.
     columns:
+      - name: id
+        data_type: bigint
+        description: RNAcentral's row id for the sequence.
       - name: urs
-        tests: [unique, not_null]
+        data_type: varchar
+        description: RNAcentral unique sequence identifier; the grain.
+        data_tests:
+          - unique
+          - not_null
+      - name: length
+        data_type: bigint
+        description: Sequence length in nucleotides.
+      - name: length_band
+        data_type: varchar
+        description: Length band of the sequence.
+      - name: md5
+        data_type: varchar
+        description: MD5 checksum of the sequence.
+      - name: created_at
+        data_type: timestamp(6)
+        description: When RNAcentral first recorded the sequence, in UTC.
   - name: mart_database_coverage
-    description: RNAcentral expert databases with their sequence and organism counts.
+    description: RNAcentral expert databases with their sequence and organism counts. One row per database.
     columns:
       - name: id
-        tests: [unique, not_null]
+        data_type: bigint
+        description: RNAcentral's id for the database; the grain.
+        data_tests:
+          - unique
+          - not_null
+      - name: database_name
+        data_type: varchar
+        description: Display name of the database.
+      - name: is_active
+        data_type: boolean
+        description: True while RNAcentral still imports from the database.
+      - name: num_sequences
+        data_type: bigint
+        description: Sequences RNAcentral holds from the database.
+      - name: num_organisms
+        data_type: bigint
+        description: Organisms the database's sequences come from.
+      - name: last_import_date
+        data_type: timestamp(6)
+        description: When RNAcentral last imported from the database, in UTC.

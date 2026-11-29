@@ -1,0 +1,80 @@
+version: "0.1.1"
+semantic_model:
+  - name: rna
+    description: RNAcentral sequences loaded so far and the expert databases RNAcentral imports from.
+    datasets:
+      - name: fct_sequences
+        source: rna_core_gold.fct_sequences
+        description: One row per unique RNA sequence loaded so far.
+        primary_key: [urs]
+        fields:
+          - name: id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: id}]}
+          - name: urs
+            expression: {dialects: [{dialect: ANSI_SQL, expression: urs}]}
+          - name: length
+            expression: {dialects: [{dialect: ANSI_SQL, expression: length}]}
+          - name: length_band
+            expression: {dialects: [{dialect: ANSI_SQL, expression: length_band}]}
+          - name: md5
+            expression: {dialects: [{dialect: ANSI_SQL, expression: md5}]}
+          - name: created_at
+            expression: {dialects: [{dialect: ANSI_SQL, expression: created_at}]}
+            dimension: {is_time: true}
+      - name: dim_expert_database
+        source: rna_core_gold.dim_expert_database
+        description: RNAcentral expert databases.
+        primary_key: [expert_database_id]
+        fields:
+          - name: expert_database_id
+            expression: {dialects: [{dialect: ANSI_SQL, expression: expert_database_id}]}
+          - name: database_code
+            expression: {dialects: [{dialect: ANSI_SQL, expression: database_code}]}
+          - name: database_name
+            expression: {dialects: [{dialect: ANSI_SQL, expression: database_name}]}
+          - name: is_active
+            expression: {dialects: [{dialect: ANSI_SQL, expression: is_active}]}
+          - name: num_sequences
+            expression: {dialects: [{dialect: ANSI_SQL, expression: num_sequences}]}
+          - name: num_organisms
+            expression: {dialects: [{dialect: ANSI_SQL, expression: num_organisms}]}
+          - name: last_import_date
+            expression: {dialects: [{dialect: ANSI_SQL, expression: last_import_date}]}
+            dimension: {is_time: true}
+    metrics:
+      - name: sequence_count
+        description: Unique RNA sequences loaded.
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: COUNT(fct_sequences.urs)
+        ai_context:
+          synonyms: [number of sequences, URS count]
+          instructions: Counts loaded sequences only; RNAcentral holds more, and the loader backfills a slice per run.
+      - name: total_nucleotides
+        description: Nucleotides across the loaded sequences.
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: SUM(fct_sequences.length)
+        ai_context:
+          synonyms: [total length, nucleotide count]
+          instructions: Sequences without a length are left out.
+      - name: average_sequence_length
+        description: Average length in nucleotides of the loaded sequences.
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: AVG(fct_sequences.length)
+        ai_context:
+          synonyms: [mean length]
+          instructions: Sequences without a length are left out.
+      - name: active_expert_database_count
+        description: Expert databases RNAcentral still imports from.
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: SUM(CASE WHEN dim_expert_database.is_active THEN 1 ELSE 0 END)
+        ai_context:
+          synonyms: [active databases, active sources]
+          instructions: From RNAcentral's database list, not from the loaded sequences, which carry no database.

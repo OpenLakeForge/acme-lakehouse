@@ -22,7 +22,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install the pinned OpenLakeForge release and test dependencies
+      - name: Install the pinned OpenLakeForge commit and test dependencies
         run: uv sync --locked
 
       - name: Lint
@@ -31,8 +31,9 @@ jobs:
       - name: Validate the project layout and descriptors
         run: uv run olf project validate --project .
 
-      - name: Check contracts, including Bronze and Silver load modes
-        run: uv run olf check contracts --repo-root .
+      # --strict also fails a product without an owner, tier or lifecycle.
+      - name: Check contracts, load modes, product dependencies, glossaries and Ossie models
+        run: uv run olf check contracts --repo-root . --strict
 
       - name: Parse and compile the Gold dbt project
         run: uv run olf check dbt --repo-root .

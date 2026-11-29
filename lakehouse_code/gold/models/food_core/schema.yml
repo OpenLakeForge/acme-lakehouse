@@ -1,0 +1,156 @@
+version: 2
+
+groups:
+  - name: food_core
+    owner:
+      name: food_core
+
+models:
+  - name: fct_product_nutrition
+    access: public
+    description: >-
+      Nutrition facts of Open Food Facts products. One row per product, the latest values Open Food Facts holds for
+      it. The per-100 g measures are ratios, not amounts: average them across products, never sum them.
+    columns:
+      - name: code
+        data_type: varchar
+        description: Product barcode; the primary key, and joins dim_food_product.code.
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_food_product')
+                field: code
+        meta:
+          openlakeforge:
+            glossaryTerms: [food.FoodProduct]
+      - name: nutriscore_grade
+        data_type: varchar
+        description: Nutri-Score grade, a to e, or unknown when the product is not graded; joins dim_nutriscore_grade.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_nutriscore_grade')
+                field: nutriscore_grade
+        meta:
+          openlakeforge:
+            glossaryTerms: [food.NutriScore]
+      - name: nova_group
+        data_type: bigint
+        description: NOVA processing group, 1 to 4; null when the product is not classified. Joins dim_nova_group.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_nova_group')
+                field: nova_group
+        meta:
+          openlakeforge:
+            glossaryTerms: [food.NovaGroup]
+      - name: energy_kcal_100g
+        data_type: double
+        description: Energy in kilocalories per 100 g of product.
+        meta:
+          openlakeforge:
+            glossaryTerms: [food.EnergyDensity]
+      - name: sugars_100g
+        data_type: double
+        description: Total sugars in grams per 100 g of product.
+        meta:
+          openlakeforge:
+            glossaryTerms: [food.SugarContent]
+      - name: salt_100g
+        data_type: double
+        description: Salt in grams per 100 g of product.
+        meta:
+          openlakeforge:
+            glossaryTerms: [food.SaltContent]
+      - name: sugar_level
+        data_type: varchar
+        description: high above 22.5 g of sugars per 100 g, medium above 5 g, otherwise low; unknown without a value.
+        meta:
+          openlakeforge:
+            glossaryTerms: [food.SugarLevel]
+      - name: last_modified_t
+        data_type: bigint
+        description: When Open Food Facts last changed the product, in Unix seconds; the incremental cursor.
+      - name: last_modified_at
+        data_type: timestamp(6)
+        description: When Open Food Facts last changed the product, in UTC.
+  - name: dim_food_product
+    access: public
+    description: Open Food Facts products with their descriptive attributes. One row per product.
+    columns:
+      - name: code
+        data_type: varchar
+        description: Product barcode; the primary key.
+        data_tests:
+          - unique
+          - not_null
+        meta:
+          openlakeforge:
+            glossaryTerms: [food.FoodProduct]
+      - name: product_name
+        data_type: varchar
+        description: Product name as Open Food Facts lists it.
+      - name: brands
+        data_type: varchar
+        description: Brands of the product, comma-separated as Open Food Facts lists them.
+      - name: categories
+        data_type: varchar
+        description: Open Food Facts category tags of the product, comma-separated.
+      - name: last_modified_t
+        data_type: bigint
+        description: When Open Food Facts last changed the product, in Unix seconds; the incremental cursor.
+      - name: last_modified_at
+        data_type: timestamp(6)
+        description: When Open Food Facts last changed the product, in UTC.
+  - name: dim_nutriscore_grade
+    access: public
+    description: >-
+      Nutri-Score grades. One row per grade: the a to e scale, unknown and not-applicable, and any other grade
+      Open Food Facts or a loaded product carries.
+    columns:
+      - name: nutriscore_grade
+        data_type: varchar
+        description: Nutri-Score grade as Open Food Facts writes it; the primary key.
+        data_tests:
+          - unique
+          - not_null
+        meta:
+          openlakeforge:
+            glossaryTerms: [food.NutriScore]
+      - name: grade_rank
+        data_type: integer
+        description: 1 for a, the best grade, to 5 for e; null for a product that is not graded.
+      - name: grade_description
+        data_type: varchar
+        description: What the grade means.
+      - name: world_product_count
+        data_type: bigint
+        description: >-
+          Products Open Food Facts lists with this grade worldwide, from its facet; not the loaded products, which
+          are one country's. Null for a grade the facet does not list.
+  - name: dim_nova_group
+    access: public
+    description: NOVA food processing groups. One row per group, 1 to 4, and any other group a loaded product carries.
+    columns:
+      - name: nova_group
+        data_type: bigint
+        description: NOVA group number; the primary key.
+        data_tests:
+          - unique
+          - not_null
+        meta:
+          openlakeforge:
+            glossaryTerms: [food.NovaGroup]
+      - name: nova_label
+        data_type: varchar
+        description: Name of the NOVA group.
+      - name: is_ultra_processed
+        data_type: boolean
+        description: True for NOVA group 4.
+        meta:
+          openlakeforge:
+            glossaryTerms: [food.UltraProcessedFood]

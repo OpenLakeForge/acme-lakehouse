@@ -1,0 +1,61 @@
+apiVersion: openlakeforge.io/v1alpha1
+kind: Glossary
+name: food
+displayName: Food Vocabulary
+description: Shared nutrition and food-processing definitions for the Food domain, as Open Food Facts uses them.
+owner: {type: team, ref: food-data}
+terms:
+  - name: FoodProduct
+    displayName: Food Product
+    description: A packaged food product Open Food Facts lists, identified by its barcode (code).
+    synonyms: [Product, Barcode]
+    status: Approved
+  - name: NutriScore
+    displayName: Nutri-Score
+    description: >-
+      Front-of-pack nutrition grade from a (best) to e (lowest), computed from a product's nutrients per 100 g.
+      unknown means Open Food Facts lacks the data to grade it; not-applicable means the score does not apply to its
+      category.
+    synonyms: [Nutrition Grade, Nutriscore]
+    status: Approved
+    relatedTerms: [food.SugarContent, food.SaltContent, food.EnergyDensity]
+    references:
+      - {name: Open Food Facts Nutri-Score, endpoint: "https://world.openfoodfacts.org/nutriscore"}
+  - name: NovaGroup
+    displayName: NOVA Group
+    description: >-
+      Food processing group from 1 to 4 in the NOVA classification: 1 unprocessed or minimally processed foods,
+      2 processed culinary ingredients, 3 processed foods, 4 ultra-processed food and drink products.
+    synonyms: [NOVA, Processing Group]
+    status: Approved
+    references:
+      - {name: Open Food Facts NOVA, endpoint: "https://world.openfoodfacts.org/nova"}
+  - name: UltraProcessedFood
+    displayName: Ultra-Processed Food
+    description: A product in NOVA group 4.
+    synonyms: [UPF]
+    status: Approved
+    parent: NovaGroup
+  - name: SugarContent
+    displayName: Sugar Content
+    description: Total sugars in grams per 100 g of product. A ratio, so it is averaged across products, never summed.
+    synonyms: [Sugars per 100 g]
+    status: Approved
+    relatedTerms: [food.SugarLevel]
+  - name: SugarLevel
+    displayName: Sugar Level
+    description: >-
+      high above 22.5 g of total sugars per 100 g, medium above 5 g, otherwise low, the UK front-of-pack thresholds
+      for food; unknown when the product has no sugar value.
+    status: Approved
+    relatedTerms: [food.SugarContent]
+  - name: SaltContent
+    displayName: Salt Content
+    description: Salt in grams per 100 g of product. A ratio, so it is averaged across products, never summed.
+    synonyms: [Salt per 100 g]
+    status: Approved
+  - name: EnergyDensity
+    displayName: Energy Density
+    description: Energy in kilocalories per 100 g of product. A ratio, so it is averaged across products, never summed.
+    synonyms: [Calories per 100 g, kcal per 100 g]
+    status: Approved
