@@ -147,7 +147,10 @@ models:
             glossaryTerms: [food.NovaGroup]
       - name: nova_label
         data_type: varchar
-        description: Name of the NOVA group.
+        description: Name of the NOVA group; unique, a group outside 1 to 4 is labelled with its number.
+        data_tests:
+          - unique
+          - not_null
       - name: is_ultra_processed
         data_type: boolean
         description: True for NOVA group 4.

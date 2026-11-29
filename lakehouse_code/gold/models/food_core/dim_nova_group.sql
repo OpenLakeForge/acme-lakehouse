@@ -1,5 +1,6 @@
 -- NOVA has four groups. A group a loaded product carries outside them still
--- gets a row, so the fact's relationships test holds; its label says so.
+-- gets a row, so the fact's relationships test holds; its label says so and
+-- names the group, so labels stay unique.
 -- A full rebuild on purpose: a handful of rows.
 with scale (nova_group, nova_label) as (
     values
@@ -17,7 +18,7 @@ known_groups as (
 
 select
     known_groups.nova_group,
-    coalesce(scale.nova_label, 'Outside the NOVA classification') as nova_label,
+    coalesce(scale.nova_label, 'Outside the NOVA classification (' || cast(known_groups.nova_group as varchar) || ')') as nova_label,
     known_groups.nova_group = 4 as is_ultra_processed
 from known_groups
 left join scale on known_groups.nova_group = scale.nova_group
