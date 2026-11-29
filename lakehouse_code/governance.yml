@@ -4,18 +4,57 @@ domains:
   - name: food
     displayName: Food
     description: Food products and their nutrition quality, from Open Food Facts.
-    status: active
+    domainType: Source-aligned
+    # Example people: local-demo-teams.yml creates them on a local Full stack. A real deployment names its own teams.
+    owner: {type: team, ref: food-data}
+    experts: [{type: user, ref: acme-analyst}]
+    classification: Public
+    glossaryTerms: [food.NutriScore, food.NovaGroup]
     products:
+      - id: food_core
+        displayName: Food Core
+        description: Conformed food facts and dimensions - product nutrition, products, Nutri-Score grades and NOVA groups.
+        type: DATASET
+        tier: Tier2
+        lifecycle: DEVELOPMENT
+        reviewers: [{type: user, ref: acme-data-engineer}]
+        glossaryTerms: [food.FoodProduct]
+        # Open Food Facts data is under the ODbL; see README.md.
+        termsOfUse:
+          allowed: [internal_analysis, publication_under_odbl_with_attribution]
+          prohibited: [publication_without_attribution]
+        profiling:
+          enabled: true
       - id: food_quality
         displayName: Food Quality
         description: Nutri-Score, NOVA and sugar level per product, and their distribution.
-        status: active
+        type: REPORTS
+        tier: Tier3
+        lifecycle: DEVELOPMENT
+        glossaryTerms: [food.NutriScore, food.NovaGroup, food.SugarLevel]
   - name: rna
     displayName: RNA
     description: Non-coding RNA sequences and their source databases, from RNAcentral.
-    status: active
+    domainType: Source-aligned
+    owner: {type: team, ref: rna-data}
+    experts: [{type: user, ref: acme-data-engineer}]
+    classification: Public
+    glossaryTerms: [rna.UniqueRnaSequence]
     products:
+      - id: rna_core
+        displayName: RNA Core
+        description: Conformed RNA facts and dimensions - the sequences loaded so far and RNAcentral's expert databases.
+        type: DATASET
+        tier: Tier2
+        lifecycle: DEVELOPMENT
+        reviewers: [{type: user, ref: acme-data-engineer}]
+        glossaryTerms: [rna.UniqueRnaSequence, rna.ExpertDatabase]
+        profiling:
+          enabled: true
       - id: rna_catalog
         displayName: RNA Catalog
         description: An index of the RNAcentral sequences loaded so far and the databases they come from.
-        status: active
+        type: DERIVED_DATA
+        tier: Tier3
+        lifecycle: DEVELOPMENT
+        glossaryTerms: [rna.UniqueRnaSequence, rna.LengthBand]

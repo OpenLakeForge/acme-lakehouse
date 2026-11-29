@@ -1,0 +1,18 @@
+# Example people for a local Full stack only: the OpenMetadata users and Group teams that governance.yml and the
+# glossaries name as owners, experts and reviewers. `olf infra deploy` on the local provider creates what is missing
+# here before it publishes governance; a Slim stack has no OpenMetadata and ignores the file. No other provider reads
+# it: on AWS or Azure create the teams in OpenMetadata or your identity provider. The users have no sign-in.
+apiVersion: openlakeforge.io/v1beta2
+kind: LocalDemoTeams
+users:
+  - name: acme-analyst
+    displayName: ACME Analyst
+  - name: acme-data-engineer
+    displayName: ACME Data Engineer
+teams:
+  - name: food-data
+    displayName: Food Data
+    members: [acme-analyst, acme-data-engineer]
+  - name: rna-data
+    displayName: RNA Data
+    members: [acme-data-engineer]

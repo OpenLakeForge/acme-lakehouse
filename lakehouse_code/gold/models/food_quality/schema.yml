@@ -10,9 +10,83 @@ models:
     description: One row per product with its Nutri-Score, NOVA group and sugar level.
     columns:
       - name: code
-        tests: [unique, not_null]
+        data_type: varchar
+        description: Product barcode; the grain.
+        data_tests:
+          - unique
+          - not_null
+      - name: product_name
+        data_type: varchar
+        description: Product name.
+      - name: brands
+        data_type: varchar
+        description: Brands of the product.
+      - name: nutriscore_grade
+        data_type: varchar
+        description: Nutri-Score grade, a to e, or unknown.
+      - name: nova_group
+        data_type: bigint
+        description: NOVA processing group, 1 to 4; null when not classified.
+      - name: energy_kcal_100g
+        data_type: double
+        description: Energy in kilocalories per 100 g.
+      - name: sugars_100g
+        data_type: double
+        description: Total sugars in grams per 100 g.
+      - name: salt_100g
+        data_type: double
+        description: Salt in grams per 100 g.
+      - name: sugar_level
+        data_type: varchar
+        description: high, medium, low or unknown, from sugars per 100 g.
+      - name: last_modified_t
+        data_type: bigint
+        description: When Open Food Facts last changed the product, in Unix seconds.
+      - name: last_modified_at
+        data_type: timestamp(6)
+        description: When Open Food Facts last changed the product, in UTC.
   - name: mart_nutriscore_distribution
-    description: Product count, share and average sugars per Nutri-Score grade.
+    description: Product count, share and average sugars per Nutri-Score grade. One row per grade.
     columns:
       - name: nutriscore_grade
-        tests: [unique, not_null]
+        data_type: varchar
+        description: Nutri-Score grade; the grain.
+        data_tests:
+          - unique
+          - not_null
+      - name: grade_rank
+        data_type: integer
+        description: 1 for a to 5 for e, to sort the grades; null for a product that is not graded.
+      - name: products
+        data_type: bigint
+        description: Loaded products with the grade.
+      - name: share_pct
+        data_type: double
+        description: Share of the loaded products with the grade, in percent.
+      - name: avg_sugars_100g
+        data_type: double
+        description: Average sugars in grams per 100 g of the products with the grade.
+  - name: mart_nova_group_distribution
+    description: Product count, share and average sugars and salt per NOVA group. One row per group.
+    columns:
+      - name: nova_label
+        data_type: varchar
+        description: Name of the NOVA group, or Not classified for products without one; the grain.
+        data_tests:
+          - unique
+          - not_null
+      - name: nova_group
+        data_type: bigint
+        description: NOVA group number; null for Not classified.
+      - name: products
+        data_type: bigint
+        description: Loaded products in the group.
+      - name: share_pct
+        data_type: double
+        description: Share of the loaded products in the group, in percent.
+      - name: avg_sugars_100g
+        data_type: double
+        description: Average sugars in grams per 100 g of the products in the group.
+      - name: avg_salt_100g
+        data_type: double
+        description: Average salt in grams per 100 g of the products in the group.

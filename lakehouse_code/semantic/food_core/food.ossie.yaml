@@ -1,0 +1,138 @@
+version: "0.1.1"
+semantic_model:
+  - name: food
+    description: Product nutrition facts with their product, Nutri-Score grade and NOVA group dimensions.
+    datasets:
+      - name: fct_product_nutrition
+        source: food_core_gold.fct_product_nutrition
+        description: One row per product, its latest nutrition facts.
+        primary_key: [code]
+        fields:
+          - name: code
+            expression: {dialects: [{dialect: ANSI_SQL, expression: code}]}
+          - name: nutriscore_grade
+            expression: {dialects: [{dialect: ANSI_SQL, expression: nutriscore_grade}]}
+          - name: nova_group
+            expression: {dialects: [{dialect: ANSI_SQL, expression: nova_group}]}
+          - name: energy_kcal_100g
+            expression: {dialects: [{dialect: ANSI_SQL, expression: energy_kcal_100g}]}
+          - name: sugars_100g
+            expression: {dialects: [{dialect: ANSI_SQL, expression: sugars_100g}]}
+          - name: salt_100g
+            expression: {dialects: [{dialect: ANSI_SQL, expression: salt_100g}]}
+          - name: sugar_level
+            expression: {dialects: [{dialect: ANSI_SQL, expression: sugar_level}]}
+          - name: last_modified_at
+            expression: {dialects: [{dialect: ANSI_SQL, expression: last_modified_at}]}
+            dimension: {is_time: true}
+      - name: dim_food_product
+        source: food_core_gold.dim_food_product
+        description: Open Food Facts products.
+        primary_key: [code]
+        fields:
+          - name: code
+            expression: {dialects: [{dialect: ANSI_SQL, expression: code}]}
+          - name: product_name
+            expression: {dialects: [{dialect: ANSI_SQL, expression: product_name}]}
+          - name: brands
+            expression: {dialects: [{dialect: ANSI_SQL, expression: brands}]}
+          - name: categories
+            expression: {dialects: [{dialect: ANSI_SQL, expression: categories}]}
+          - name: last_modified_at
+            expression: {dialects: [{dialect: ANSI_SQL, expression: last_modified_at}]}
+            dimension: {is_time: true}
+      - name: dim_nutriscore_grade
+        source: food_core_gold.dim_nutriscore_grade
+        description: Nutri-Score grades.
+        primary_key: [nutriscore_grade]
+        fields:
+          - name: nutriscore_grade
+            expression: {dialects: [{dialect: ANSI_SQL, expression: nutriscore_grade}]}
+          - name: grade_rank
+            expression: {dialects: [{dialect: ANSI_SQL, expression: grade_rank}]}
+          - name: grade_description
+            expression: {dialects: [{dialect: ANSI_SQL, expression: grade_description}]}
+          - name: world_product_count
+            expression: {dialects: [{dialect: ANSI_SQL, expression: world_product_count}]}
+      - name: dim_nova_group
+        source: food_core_gold.dim_nova_group
+        description: NOVA food processing groups.
+        primary_key: [nova_group]
+        fields:
+          - name: nova_group
+            expression: {dialects: [{dialect: ANSI_SQL, expression: nova_group}]}
+          - name: nova_label
+            expression: {dialects: [{dialect: ANSI_SQL, expression: nova_label}]}
+          - name: is_ultra_processed
+            expression: {dialects: [{dialect: ANSI_SQL, expression: is_ultra_processed}]}
+    relationships:
+      - name: product_nutrition_to_product
+        from: fct_product_nutrition
+        to: dim_food_product
+        from_columns: [code]
+        to_columns: [code]
+      - name: product_nutrition_to_nutriscore_grade
+        from: fct_product_nutrition
+        to: dim_nutriscore_grade
+        from_columns: [nutriscore_grade]
+        to_columns: [nutriscore_grade]
+      - name: product_nutrition_to_nova_group
+        from: fct_product_nutrition
+        to: dim_nova_group
+        from_columns: [nova_group]
+        to_columns: [nova_group]
+    metrics:
+      - name: product_count
+        description: Products loaded.
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: COUNT(fct_product_nutrition.code)
+        ai_context:
+          synonyms: [number of products, products]
+          instructions: Counts the loaded products, which are one country's, not every product Open Food Facts lists.
+      - name: average_sugars_100g
+        description: Average total sugars in grams per 100 g across products.
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: AVG(fct_product_nutrition.sugars_100g)
+        ai_context:
+          synonyms: [average sugar, mean sugars]
+          instructions: Per-100 g values are ratios; average them, never sum them. Products without a value are left out.
+      - name: average_salt_100g
+        description: Average salt in grams per 100 g across products.
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: AVG(fct_product_nutrition.salt_100g)
+        ai_context:
+          synonyms: [average salt]
+          instructions: Per-100 g values are ratios; average them, never sum them. Products without a value are left out.
+      - name: average_energy_kcal_100g
+        description: Average energy in kilocalories per 100 g across products.
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: AVG(fct_product_nutrition.energy_kcal_100g)
+        ai_context:
+          synonyms: [average calories, mean energy density]
+          instructions: Per-100 g values are ratios; average them, never sum them. Products without a value are left out.
+      - name: high_sugar_product_share
+        description: Share of products whose sugar level is high, from 0 to 1.
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: AVG(CASE WHEN fct_product_nutrition.sugar_level = 'high' THEN 1.0 ELSE 0.0 END)
+        ai_context:
+          synonyms: [share of sugary products, high sugar rate]
+          instructions: Denominator is every loaded product, including those with an unknown sugar level.
+      - name: ultra_processed_product_share
+        description: Share of NOVA-classified products in group 4, from 0 to 1.
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: AVG(CASE WHEN fct_product_nutrition.nova_group = 4 THEN 1.0 WHEN fct_product_nutrition.nova_group IS NOT NULL THEN 0.0 END)
+        ai_context:
+          synonyms: [UPF share, ultra-processed rate]
+          instructions: Denominator is the products with a NOVA group; products without one are left out.

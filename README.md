@@ -11,15 +11,55 @@ its conformance fixture. This repository holds the realistic workloads.
 
 ## What it loads
 
-| Source | Resource | Load mode | Cursor | Key | Silver | Gold |
+| Source | Resource | Load mode | Cursor | Key | Silver | Gold facts and dimensions |
 | --- | --- | --- | --- | --- | --- | --- |
-| Open Food Facts API | `products` | incremental | `last_modified_t` | `code` | `food.products`, merged | `mart_product_scores` (incremental) |
-| Open Food Facts API | `nutrition_grades` | full | | | `food.nutrition_grades`, overwritten | |
-| RNAcentral PostgreSQL | `sequences` | incremental | `id` | `urs` | `rna.sequences`, merged | `mart_sequence_index` (incremental) |
-| RNAcentral PostgreSQL | `expert_databases` | full | | | `rna.expert_databases`, overwritten | `mart_database_coverage` (table) |
+| Open Food Facts API | `products` | incremental | `last_modified_t` | `code` | `food.products`, merged | `fct_product_nutrition`, `dim_food_product` (incremental) |
+| Open Food Facts API | `nutrition_grades` | full | | | `food.nutrition_grades`, overwritten | `dim_nutriscore_grade` (table) |
+| RNAcentral PostgreSQL | `sequences` | incremental | `id` | `urs` | `rna.sequences`, merged | `fct_sequences` (incremental) |
+| RNAcentral PostgreSQL | `expert_databases` | full | | | `rna.expert_databases`, overwritten | `dim_expert_database` (table) |
 
-`mart_nutriscore_distribution` is also a full rebuild. Each model that stays
-a full rebuild says why in its SQL.
+`dim_nutriscore_grade` and `dim_nova_group` also read the grades and groups
+of `food.products`, so every value a fact carries has its dimension row. Each
+model that stays a full rebuild says why in its SQL.
+
+## Gold: facts and dimensions, then marts
+
+Each domain has a `*_core` product that owns its conformed facts and
+dimensions, all `access: public`, every model and column described and typed,
+keys tested (`unique` and `not_null`, plus `relationships` from each fact key
+to its dimension). The other products are marts built on them through
+`ref()`; they read no Silver of their own.
+
+| Product | Role | Models |
+| --- | --- | --- |
+| `food_core` | facts and dimensions | `fct_product_nutrition` (one row per product), `dim_food_product`, `dim_nutriscore_grade`, `dim_nova_group` |
+| `food_quality` | marts on `food_core` | `mart_product_scores`, `mart_nutriscore_distribution`, `mart_nova_group_distribution` |
+| `rna_core` | facts and dimensions | `fct_sequences` (one row per sequence), `dim_expert_database` |
+| `rna_catalog` | marts on `rna_core` | `mart_sequence_index` (incremental), `mart_database_coverage` |
+
+A mart's job reads the core models without rebuilding them, and its dbt step
+fails if the core product has never built them on that stage or is still
+running, so run the core product first. `pipelines/products.py` schedules each
+`*_core` product an hour before its marts; every schedule ships stopped.
+`olf check contracts` lists these dependencies as `product_dependencies`.
+
+## Business metadata
+
+| Path | Declares |
+| --- | --- |
+| `lakehouse_code/governance.yml` | Owners, experts, reviewers, type, tier, lifecycle, classification, terms of use, profiling and glossary terms per domain and product |
+| `lakehouse_code/glossaries/food.yml`, `rna.yml` | The business terms, linked from `governance.yml` and from fact and dimension columns (`meta.openlakeforge.glossaryTerms` in `schema.yml`) |
+| `lakehouse_code/semantic/food_core/food.ossie.yaml`, `semantic/rna_core/rna.ossie.yaml` | Apache Ossie 0.1.1 models: the core datasets, their keys and relationships, and the metrics with their AI context |
+| `lakehouse_code/local-demo-teams.yml` | Example users and teams a local Full stack creates, so the owners above resolve in OpenMetadata |
+
+The Ossie metrics are metadata: `olf check contracts` checks every field,
+key and relationship against the dbt `schema.yml`, and a Full stack publishes
+them to OpenMetadata; nothing compiles or runs them. The profile is Slim, so
+the deployed stack has no OpenMetadata; switch `preset` to `full` to publish
+the glossaries, metrics, owners and tags. The fields and rules are in the
+platform's [semantic models](https://github.com/OpenLakeForge/openlakeforge/blob/main/docs/reference/semantic-models.md)
+and [descriptors](https://github.com/OpenLakeForge/openlakeforge/blob/main/docs/reference/descriptors.md#glossary)
+references.
 
 - **Open Food Facts.** The search API cannot filter on modification time, but
   it can sort on it. The connector reads one country's products newest first
@@ -40,14 +80,16 @@ limits are documented once, in the platform's
 | Path | Contains |
 | --- | --- |
 | `openlakeforge.yaml` | Deployment Profile: local provider, Slim preset, DEV and PROD stages |
-| `lakehouse_code/governance.yml` | Domains and the products they own |
+| `lakehouse_code/governance.yml` | Domains, the products they own and their business metadata |
+| `lakehouse_code/glossaries/` | Business glossaries, one file each |
+| `lakehouse_code/semantic/<product>/` | Apache Ossie semantic models of a product's Gold facts and dimensions |
 | `lakehouse_code/bronze/<source>/` | `source.yaml` (load modes, runtime keys) and the dlt connector |
 | `lakehouse_code/silver/floe.yml`, `lakehouse_code/silver/sources.yml` | The Floe project and the Bronze sources it reads |
 | `lakehouse_code/silver/<domain>/domain.yml` | The domain's Floe defaults; `entities: "contracts/*.yml"` loads its contracts |
 | `lakehouse_code/silver/<domain>/contracts/` | One Floe contract per entity: `incremental_mode: file` with `merge_scd1`, or `overwrite` |
 | `lakehouse_code/gold/` | The Gold dbt project: shared `dbt_project.yml`, `packages.yml` and `macros/` |
 | `lakehouse_code/gold/models/_sources/<domain>.yml` | Each domain's Silver tables, as a dbt source named after the domain |
-| `lakehouse_code/gold/models/<product>/` | A product's models, in schema `<product>_gold`, with incremental `merge` models |
+| `lakehouse_code/gold/models/<product>/` | A product's models, in schema `<product>_gold`, with incremental `merge` models; see [Gold](#gold-facts-and-dimensions-then-marts) |
 | `lakehouse_code/dashboards/superset/<dashboard>/` | Superset report bundle |
 | `lakehouse_code/pipelines/` | The Dagster code location (`definitions.py`) and per-product overrides (`products.py`); one job per product in `governance.yml` |
 | `tests/` | Offline extractor tests against a controlled HTTP server and a temporary database |
@@ -106,14 +148,18 @@ Activation refuses a revision in a stage that has not bound every key
 ## Run
 
 ```bash
+uv run olf product run food_core --stage dev
 uv run olf product run food_quality --stage dev
 ```
 
-A run is incremental. To reload Bronze from scratch and rebuild Gold for one
-run:
+`food_core` loads Bronze and Silver and builds the facts and dimensions, and
+its runs are incremental. `food_quality` only builds its marts on them, each a
+full rebuild, so it needs no refresh of its own. To rebuild Silver from every
+Bronze file and the core models for one run, then the marts:
 
 ```bash
-uv run olf product run food_quality --stage dev --full-refresh bronze
+uv run olf product run food_core --stage dev --full-refresh bronze
+uv run olf product run food_quality --stage dev
 ```
 
 ## Develop
@@ -131,7 +177,7 @@ uv run olf project validate --project .
 ```
 
 ```bash
-uv run olf check contracts --repo-root .
+uv run olf check contracts --repo-root . --strict
 ```
 
 ```bash
@@ -149,10 +195,12 @@ controlled servers. They need no network. They cover the first load, a run
 with no change, changed rows, a killed run, the page budget,
 and DEV/PROD isolation.
 
-`openlakeforge`, `openlakeforge-core` and `openlakeforge-runtime` are pinned
-to one OpenLakeForge release from PyPI in `pyproject.toml` (currently
-`0.7.0b1`, tag `v0.7.0-beta.1`); keep the three versions equal. After moving
-the pin, run `uv run olf project migrate` to bring the descriptors to the
+`openlakeforge`, `openlakeforge-core`, `openlakeforge-lakehouse-services` and
+`openlakeforge-runtime` come from one commit of the OpenLakeForge `main`
+branch, pinned in `[tool.uv.sources]` in `pyproject.toml`, because the v0.7.5
+milestone (glossaries, Ossie models, owners, cross-product `ref()`) is not
+released yet. Move the four `rev`s together, and back to equal PyPI pins once
+v0.7.5 is tagged. After moving the pin, run `uv run olf project migrate` to bring the descriptors to the
 formats that release reads, and apply the layout moves the release's
 [CHANGELOG](https://github.com/OpenLakeForge/openlakeforge/blob/main/CHANGELOG.md)
 lists under Migration; `olf check` names any file still in the old place.

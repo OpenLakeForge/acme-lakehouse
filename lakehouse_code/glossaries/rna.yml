@@ -1,0 +1,40 @@
+apiVersion: openlakeforge.io/v1alpha1
+kind: Glossary
+name: rna
+displayName: RNA Vocabulary
+description: Shared definitions for the RNA domain, as RNAcentral uses them.
+owner: {type: team, ref: rna-data}
+terms:
+  - name: UniqueRnaSequence
+    displayName: Unique RNA Sequence
+    description: >-
+      A distinct non-coding RNA sequence in RNAcentral, identified by its URS (RNAcentral unique sequence
+      identifier). The same sequence imported from several expert databases is one URS.
+    synonyms: [URS, RNAcentral ID, Sequence]
+    status: Approved
+    relatedTerms: [rna.ExpertDatabase, rna.SequenceLength]
+    references:
+      - {name: RNAcentral help, endpoint: "https://rnacentral.org/help"}
+  - name: SequenceLength
+    displayName: Sequence Length
+    description: Number of nucleotides in a sequence. Additive, so summed it gives the nucleotides of a set of sequences.
+    synonyms: [Length, Nucleotides]
+    status: Approved
+    relatedTerms: [rna.LengthBand]
+  - name: LengthBand
+    displayName: Length Band
+    description: A sequence's length bucket - under 50 nt, 50-199 nt, 200-999 nt or 1000+ nt - or unknown without a length.
+    status: Approved
+    relatedTerms: [rna.SequenceLength]
+  - name: ExpertDatabase
+    displayName: Expert Database
+    description: A specialised RNA database RNAcentral imports sequences and annotations from.
+    synonyms: [Source Database, Member Database]
+    status: Approved
+    references:
+      - {name: RNAcentral expert databases, endpoint: "https://rnacentral.org/expert-databases"}
+  - name: ActiveExpertDatabase
+    displayName: Active Expert Database
+    description: An expert database RNAcentral still imports from.
+    status: Approved
+    parent: ExpertDatabase
