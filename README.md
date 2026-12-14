@@ -41,7 +41,8 @@ A mart's job reads the core models without rebuilding them, and its dbt step
 fails if the core product has never built them on that stage or is still
 running, so run the core product first. `pipelines/products.py` schedules each
 `*_core` product an hour before its marts, daily in PROD, and every schedule
-runs on deploy; DEV has no schedules. See [Schedules and SLAs](#schedules-and-slas).
+runs on deploy unless someone has set its status in the Dagster UI; DEV has no
+schedules. See [Schedules and SLAs](#schedules-and-slas).
 `olf check contracts` lists these dependencies as `product_dependencies`.
 
 ## Business metadata
@@ -79,7 +80,11 @@ limits are documented once, in the platform's
 ## Schedules and SLAs
 
 Each product's PROD schedule is declared in `pipelines/products.py` and runs
-on deploy (`enabled_in_prod=True`). Each product's `sla` in `governance.yml`
+on deploy (`enabled_in_prod=True`). That flag sets the schedule's default
+status only: a status set in the Dagster UI wins, and a deploy keeps it, until
+Dagster's "reset to default schedule status" action clears it. On a stage
+where someone stopped or started a schedule by hand, reset each schedule after
+the deploy. Each product's `sla` in `governance.yml`
 promises what that schedule delivers, and its `availability.schedule` is the
 same cron, so change the two together.
 
@@ -107,7 +112,8 @@ receiver in `openlakeforge.yaml`
 ([alerts guide](https://github.com/OpenLakeForge/openlakeforge/blob/v0.7.5-beta.2/docs/guides/operations/alerts.md)).
 Every scheduled run calls its public source once a day: Open Food Facts within
 its page budget, RNAcentral within `max_rows_per_run`. Set
-`enabled_in_prod=False` on a product to ship its schedule stopped.
+`enabled_in_prod=False` on a product to ship its schedule stopped; a schedule
+started in the Dagster UI keeps running until it is reset to its default.
 
 ## Layout
 

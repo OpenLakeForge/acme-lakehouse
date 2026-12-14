@@ -12,6 +12,8 @@ from openlakeforge_runtime.product_dagster import ProductCadence
 # only while its schedule runs: a stopped schedule reads `not_applicable`. Each cron here is the `availability.schedule`
 # of that product's `sla`; change both together. Each run calls a public service once a day: Open Food Facts within its
 # page budget, RNAcentral within `max_rows_per_run`. Set enabled_in_prod=False to ship a schedule STOPPED again.
+# The flag sets the default status only: a status set in the Dagster UI wins, and a deploy keeps it, until Dagster's
+# "reset to default schedule status" action clears it.
 PRODUCTS: dict[str, ProductOverrides] = {
     "food_core": ProductOverrides(cadence=ProductCadence(cron="0 2 * * *", enabled_in_prod=True)),
     "food_quality": ProductOverrides(cadence=ProductCadence(cron="0 3 * * *", enabled_in_prod=True)),
