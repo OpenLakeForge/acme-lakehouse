@@ -25,6 +25,14 @@ domains:
           prohibited: [publication_without_attribution]
         profiling:
           enabled: true
+        # Example values that fit the daily 02:00 UTC cadence in pipelines/products.py; not a commitment.
+        sla:
+          tier: SILVER
+          freshness:
+            maximumAge: PT26H
+          availability:
+            schedule: "0 2 * * *"
+            gracePeriod: PT2H
       - id: food_quality
         displayName: Food Quality
         description: Nutri-Score, NOVA and sugar level per product, and their distribution.
@@ -32,6 +40,16 @@ domains:
         tier: Tier3
         lifecycle: DEVELOPMENT
         glossaryTerms: [food.NutriScore, food.NovaGroup, food.SugarLevel]
+        # Example values: it runs at 03:00 UTC on food_core's data, an hour older, so maximumAge is an hour longer.
+        sla:
+          tier: SILVER
+          freshness:
+            maximumAge: PT27H
+            readyBy: "06:00"
+            timezone: UTC
+          availability:
+            schedule: "0 3 * * *"
+            gracePeriod: PT2H
   - name: rna
     displayName: RNA
     description: Non-coding RNA sequences and their source databases, from RNAcentral.
@@ -51,6 +69,14 @@ domains:
         glossaryTerms: [rna.UniqueRnaSequence, rna.ExpertDatabase]
         profiling:
           enabled: true
+        # Example values that fit the daily 02:30 UTC cadence in pipelines/products.py; not a commitment.
+        sla:
+          tier: SILVER
+          freshness:
+            maximumAge: PT26H
+          availability:
+            schedule: "30 2 * * *"
+            gracePeriod: PT2H
       - id: rna_catalog
         displayName: RNA Catalog
         description: An index of the RNAcentral sequences loaded so far and the databases they come from.
@@ -58,3 +84,13 @@ domains:
         tier: Tier3
         lifecycle: DEVELOPMENT
         glossaryTerms: [rna.UniqueRnaSequence, rna.LengthBand]
+        # Example values: it runs at 03:30 UTC on rna_core's data, an hour older, so maximumAge is an hour longer.
+        sla:
+          tier: SILVER
+          freshness:
+            maximumAge: PT27H
+            readyBy: "06:00"
+            timezone: UTC
+          availability:
+            schedule: "30 3 * * *"
+            gracePeriod: PT2H

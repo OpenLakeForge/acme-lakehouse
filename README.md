@@ -40,7 +40,8 @@ to its dimension). The other products are marts built on them through
 A mart's job reads the core models without rebuilding them, and its dbt step
 fails if the core product has never built them on that stage or is still
 running, so run the core product first. `pipelines/products.py` schedules each
-`*_core` product an hour before its marts; every schedule ships stopped.
+`*_core` product an hour before its marts, daily in PROD, and every schedule
+runs on deploy; DEV has no schedules. See [Schedules and SLAs](#schedules-and-slas).
 `olf check contracts` lists these dependencies as `product_dependencies`.
 
 ## Business metadata
@@ -74,6 +75,39 @@ references.
 How each layer's mode is declared, what a full refresh rebuilds, and the known
 limits are documented once, in the platform's
 [load modes reference](https://github.com/OpenLakeForge/openlakeforge/blob/main/docs/reference/descriptors.md#load-modes).
+
+## Schedules and SLAs
+
+Each product's PROD schedule is declared in `pipelines/products.py` and runs
+on deploy (`enabled_in_prod=True`). Each product's `sla` in `governance.yml`
+promises what that schedule delivers, and its `availability.schedule` is the
+same cron, so change the two together.
+
+| Product | PROD schedule (UTC) | `sla.freshness` | `availability.gracePeriod` |
+| --- | --- | --- | --- |
+| `food_core` | `0 2 * * *` | `maximumAge: PT26H` | `PT2H` |
+| `food_quality` | `0 3 * * *` | `maximumAge: PT27H`, `readyBy: "06:00"` UTC | `PT2H` |
+| `rna_core` | `30 2 * * *` | `maximumAge: PT26H` | `PT2H` |
+| `rna_catalog` | `30 3 * * *` | `maximumAge: PT27H`, `readyBy: "06:00"` UTC | `PT2H` |
+
+These are example values, not commitments: both sources are public services
+outside ACME's control. Each mart reads its core product's models, so its data
+is as old as the core run, and its `maximumAge` allows the hour between them;
+`olf check contracts` warns when a consumer promises a shorter age than a
+product it reads. No product declares a `minimumQualityScore` until real runs
+show what score the sources give.
+
+The platform API judges each SLA at `GET /api/v1/stages/prod/sla` while its
+schedule runs; a stopped schedule reads `not_applicable`. DEV has no
+schedules, and its products, run by hand, are still held to the declared
+bounds, so a DEV SLA reads `breached` or `unknown` unless it is run daily. A Full
+stack also publishes the SLAs to the OpenMetadata data products. A breach
+opens no alert: that needs an `alerts.yml` with an `sla` condition and a
+receiver in `openlakeforge.yaml`
+([alerts guide](https://github.com/OpenLakeForge/openlakeforge/blob/v0.7.5-beta.2/docs/guides/operations/alerts.md)).
+Every scheduled run calls its public source once a day: Open Food Facts within
+its page budget, RNAcentral within `max_rows_per_run`. Set
+`enabled_in_prod=False` on a product to ship its schedule stopped.
 
 ## Layout
 
@@ -196,11 +230,9 @@ with no change, changed rows, a killed run, the page budget,
 and DEV/PROD isolation.
 
 `openlakeforge`, `openlakeforge-core`, `openlakeforge-lakehouse-services` and
-`openlakeforge-runtime` come from one commit of the OpenLakeForge `main`
-branch, pinned in `[tool.uv.sources]` in `pyproject.toml`, because the v0.7.5
-milestone (glossaries, Ossie models, owners, cross-product `ref()`) is not
-released yet. Move the four `rev`s together, and back to equal PyPI pins once
-v0.7.5 is tagged. After moving the pin, run `uv run olf project migrate` to bring the descriptors to the
+`openlakeforge-runtime` are pinned to OpenLakeForge v0.7.5-beta.2 from PyPI
+(`==0.7.5b2` in `pyproject.toml`). Move the four pins together. After moving
+them, run `uv run olf project migrate` to bring the descriptors to the
 formats that release reads, and apply the layout moves the release's
 [CHANGELOG](https://github.com/OpenLakeForge/openlakeforge/blob/main/CHANGELOG.md)
 lists under Migration; `olf check` names any file still in the old place.

@@ -22,7 +22,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install the pinned OpenLakeForge commit and test dependencies
+      - name: Install the pinned OpenLakeForge release and test dependencies
         run: uv sync --locked
 
       - name: Lint

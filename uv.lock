@@ -27,10 +27,10 @@ dev = [
 dev = [
     { name = "boto3" },
     { name = "dlt", extras = ["parquet"], specifier = "==1.29.0" },
-    { name = "openlakeforge", git = "https://github.com/OpenLakeForge/openlakeforge?subdirectory=tools%2Folf&rev=fbdb238ec4bdcc9789154dea98974a5ab3524b19" },
-    { name = "openlakeforge-core", git = "https://github.com/OpenLakeForge/openlakeforge?subdirectory=packages%2Fcore&rev=fbdb238ec4bdcc9789154dea98974a5ab3524b19" },
-    { name = "openlakeforge-lakehouse-services", git = "https://github.com/OpenLakeForge/openlakeforge?subdirectory=packages%2Flakehouse-services&rev=fbdb238ec4bdcc9789154dea98974a5ab3524b19" },
-    { name = "openlakeforge-runtime", git = "https://github.com/OpenLakeForge/openlakeforge?subdirectory=packages%2Fruntime&rev=fbdb238ec4bdcc9789154dea98974a5ab3524b19" },
+    { name = "openlakeforge", specifier = "==0.7.5b2" },
+    { name = "openlakeforge-core", specifier = "==0.7.5b2" },
+    { name = "openlakeforge-lakehouse-services", specifier = "==0.7.5b2" },
+    { name = "openlakeforge-runtime", specifier = "==0.7.5b2" },
     { name = "psycopg2-binary" },
     { name = "pytest", specifier = ">=8" },
     { name = "ruff", specifier = ">=0.6" },
@@ -526,8 +526,8 @@ wheels = [
 
 [[package]]
 name = "openlakeforge"
-version = "0.7.0b2"
-source = { git = "https://github.com/OpenLakeForge/openlakeforge?subdirectory=tools%2Folf&rev=fbdb238ec4bdcc9789154dea98974a5ab3524b19#fbdb238ec4bdcc9789154dea98974a5ab3524b19" }
+version = "0.7.5b2"
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "azure-identity" },
     { name = "azure-mgmt-containerservice" },
@@ -543,31 +543,47 @@ dependencies = [
     { name = "requests" },
     { name = "typer" },
 ]
+sdist = { url = "https://files.pythonhosted.org/packages/f0/67/bcde4467f4b32097c5dbc26fc01e8d2dde75bab6867f1d5abf8d90caa408/openlakeforge-0.7.5b2.tar.gz", hash = "sha256:89429b1ebc852451bf3e210c36bd2ed5042d36268f86907f48d8332034a1258f", size = 1730238, upload-time = "2026-12-04T07:52:55.559Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/51/c9/390f62e8d11248974e92425996e24a2f67feea8b2c9d9eac46a3c57e58ce/openlakeforge-0.7.5b2-py3-none-any.whl", hash = "sha256:7dd2b54080d4a4a811c738a7b35887eeadc4fe07496ef4cb654cd24dfb7ea73e", size = 1893980, upload-time = "2026-12-04T07:52:54.093Z" },
+]
 
 [[package]]
 name = "openlakeforge-core"
-version = "0.7.0b2"
-source = { git = "https://github.com/OpenLakeForge/openlakeforge?subdirectory=packages%2Fcore&rev=fbdb238ec4bdcc9789154dea98974a5ab3524b19#fbdb238ec4bdcc9789154dea98974a5ab3524b19" }
+version = "0.7.5b2"
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pyyaml" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/97/c7/57d47d9108d131fbf01b8d741b7feface94473025227018d4a8aa0c185bb/openlakeforge_core-0.7.5b2.tar.gz", hash = "sha256:1136cd2ffd84614822de2577a045b4ad949f08d8cae92521f681f99574eadf3b", size = 80887, upload-time = "2026-12-04T07:52:31.066Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/5a/91/f2d7928ea8498f2fe75e48e5041c10842867858b32880dca91bc344d5b6d/openlakeforge_core-0.7.5b2-py3-none-any.whl", hash = "sha256:373d6bd0a16a0ad15d5d52d8c2a0a558711ed7aff45064aefd7e4f505b05b1eb", size = 95135, upload-time = "2026-12-04T07:52:29.876Z" },
 ]
 
 [[package]]
 name = "openlakeforge-lakehouse-services"
-version = "0.7.0b2"
-source = { git = "https://github.com/OpenLakeForge/openlakeforge?subdirectory=packages%2Flakehouse-services&rev=fbdb238ec4bdcc9789154dea98974a5ab3524b19#fbdb238ec4bdcc9789154dea98974a5ab3524b19" }
+version = "0.7.5b2"
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "openlakeforge-core" },
     { name = "pyyaml" },
     { name = "requests" },
 ]
+sdist = { url = "https://files.pythonhosted.org/packages/2c/8c/6cd926161364b4139eabff82baa775deaddb5adbd0bbeb4264de19a7439b/openlakeforge_lakehouse_services-0.7.5b2.tar.gz", hash = "sha256:a41b0bdd4b63bef3584ecd487985ce81aca75faf47c58ffcb244ec51568cd02c", size = 80988, upload-time = "2026-12-04T07:52:30.596Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/b2/06/12f69ace088fbe7c47b3a759ec4fd0a7ed7e0f4e8110de3c275980baddf6/openlakeforge_lakehouse_services-0.7.5b2-py3-none-any.whl", hash = "sha256:d235b0282c7f521d8918ca52370305dfc3fc9b01c3731d7abc0f356615f29cd5", size = 92052, upload-time = "2026-12-04T07:52:29.284Z" },
+]
 
 [[package]]
 name = "openlakeforge-runtime"
-version = "0.7.0b2"
-source = { git = "https://github.com/OpenLakeForge/openlakeforge?subdirectory=packages%2Fruntime&rev=fbdb238ec4bdcc9789154dea98974a5ab3524b19#fbdb238ec4bdcc9789154dea98974a5ab3524b19" }
+version = "0.7.5b2"
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "openlakeforge-core" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/1f/58/90b7aadb4583de3666cc6815e7102df8325efbac4953abae2ff2a6eadd27/openlakeforge_runtime-0.7.5b2.tar.gz", hash = "sha256:791bfd082e64257450ccb197970c421fd0fc95d8ae8341ae00cbd1acbfca0ca1", size = 48446, upload-time = "2026-12-04T07:52:35.321Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/9f/90/6ac0e9ba329eb275d21fc98195c8880d83a5731ed9b4f9406dda71e20680/openlakeforge_runtime-0.7.5b2-py3-none-any.whl", hash = "sha256:d756a63e870fbf6be61be8d9b07b96a4af9f15049305bbc43556ae6f286ebeb2", size = 58559, upload-time = "2026-12-04T07:52:33.922Z" },
 ]
 
 [[package]]
