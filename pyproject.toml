@@ -7,12 +7,11 @@ dependencies = []
 
 [dependency-groups]
 dev = [
-  # The OpenLakeForge v0.7.5 milestone, before its release: every package comes from one commit of the platform's
-  # main branch, pinned in [tool.uv.sources]. Move all four together, and back to PyPI pins once v0.7.5 is tagged.
-  "openlakeforge",
-  "openlakeforge-core",
-  "openlakeforge-lakehouse-services",
-  "openlakeforge-runtime",
+  # OpenLakeForge v0.7.5-beta.2, from PyPI. The four packages are released together: move all four at once.
+  "openlakeforge==0.7.5b2",
+  "openlakeforge-core==0.7.5b2",
+  "openlakeforge-lakehouse-services==0.7.5b2",
+  "openlakeforge-runtime==0.7.5b2",
   # The connectors' own dependency set, as the project-code image installs it.
   "dlt[parquet]==1.29.0",
   "boto3",
@@ -24,12 +23,6 @@ dev = [
 
 [tool.uv]
 package = false
-
-[tool.uv.sources]
-openlakeforge = { git = "https://github.com/OpenLakeForge/openlakeforge", rev = "fbdb238ec4bdcc9789154dea98974a5ab3524b19", subdirectory = "tools/olf" }
-openlakeforge-core = { git = "https://github.com/OpenLakeForge/openlakeforge", rev = "fbdb238ec4bdcc9789154dea98974a5ab3524b19", subdirectory = "packages/core" }
-openlakeforge-lakehouse-services = { git = "https://github.com/OpenLakeForge/openlakeforge", rev = "fbdb238ec4bdcc9789154dea98974a5ab3524b19", subdirectory = "packages/lakehouse-services" }
-openlakeforge-runtime = { git = "https://github.com/OpenLakeForge/openlakeforge", rev = "fbdb238ec4bdcc9789154dea98974a5ab3524b19", subdirectory = "packages/runtime" }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
